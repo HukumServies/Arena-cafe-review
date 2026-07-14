@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Leave a Review</title>
-
 <style>
 *{
     margin:0;
@@ -74,61 +73,197 @@ button:hover{
 </style>
 </head>
 <body>
-
 <div class="card">
-
 <h2>⭐ Leave Us a Review</h2>
-
 <p>Your feedback helps us grow! ❤️</p>
-
 <textarea id="reviewText"></textarea>
-
 <button id="generate">✨ Generate Review</button>
-
 <button id="review">📋 Copy & Open Google Reviews</button>
-
 </div>
-
 <script>
+// 10 categories, 10 lines each. One line is picked at random from
+// each category and stitched together, so there are 10^10 possible
+// combinations instead of a handful of fixed reviews.
 
-const reviews = [
+const categories = {
 
-`⭐⭐⭐⭐⭐ "Best hangout spot in Rourkela!"
-Finally, a place in Rourkela that has it all! The gaming zone is well-equipped, and the private theatre is such a unique addition for weekend plans with friends. The food is served fast and tastes great. Definitely my new go-to spot.`,
+  opener: [
+    "Finally, a place in Rourkela that has it all!",
+    "This has quickly become my favorite spot in town.",
+    "Wasn't expecting much, but this place blew me away.",
+    "Been meaning to write this review for a while now.",
+    "If you haven't been here yet, you're missing out.",
+    "This place has honestly raised the bar in Rourkela.",
+    "Stumbled onto this place and I'm so glad I did.",
+    "A friend recommended this place and they were spot on.",
+    "This is exactly the kind of spot Rourkela needed.",
+    "Walked in not knowing what to expect, left impressed."
+  ],
 
-`⭐⭐⭐⭐⭐ "Premium vibe and amazing outdoor seating"
-The interiors here are stunning—really modern with smooth, curved designs that make the whole place feel incredibly spacious and luxurious. The new Arena Garden section is the perfect place to grab a coffee in the evening. Highly recommend checking it out.`,
+  gaming: [
+    "The gaming zone is well-equipped and a lot of fun.",
+    "Loved the gaming setups, great for a group hangout.",
+    "The gaming section is way better than I expected.",
+    "Spent way longer than planned at the gaming zone.",
+    "The gaming area has a really good variety of setups.",
+    "Great gaming stations, everything felt well maintained.",
+    "The gaming zone alone is worth the visit.",
+    "Solid gaming setup, kept us entertained for hours.",
+    "The gaming corner has a really fun, energetic vibe.",
+    "Really enjoyed the gaming zone with friends."
+  ],
 
-`⭐⭐⭐⭐⭐ "Perfect for private parties"
-Booked the private theatre for a friend's birthday and it exceeded expectations. The staff was super helpful, the menu had a lot of great options, and the whole cafe just has a really premium, welcoming energy. 10/10 experience.`,
+  theatre: [
+    "The private theatre is such a unique addition for weekend plans.",
+    "Booked the private theatre for a birthday, it was perfect.",
+    "The private theatre setup felt premium and well thought out.",
+    "Loved having a private theatre option, great for small groups.",
+    "The private theatre made our celebration feel really special.",
+    "Great acoustics and comfort in the private theatre.",
+    "The private theatre is a great option for a date night.",
+    "Booking the private theatre was smooth and hassle-free.",
+    "The private theatre added a nice personal touch to our visit.",
+    "Really impressed by how well-equipped the private theatre is."
+  ],
 
-`⭐⭐⭐⭐⭐ "Great gaming, great food"
-Awesome vibe. You can easily spend hours here moving from the gaming setups to the dining area. The seating is super comfortable, and it's a great place to just chill or work for a bit. The iced coffee was fantastic!`
+  ambience: [
+    "The interiors are stunning, modern with a spacious feel.",
+    "The Arena Garden section is perfect for evening hangouts.",
+    "Loved the outdoor seating, great vibe in the evenings.",
+    "The overall ambience feels premium without being over the top.",
+    "The layout feels open and comfortable, never too crowded.",
+    "The place has a really relaxed yet upscale atmosphere.",
+    "The seating areas are comfortable and thoughtfully designed.",
+    "The outdoor garden area is a nice touch for a coffee break.",
+    "The interiors give off a cozy yet modern feel.",
+    "The overall vibe here makes it easy to spend hours."
+  ],
 
-];
+  food: [
+    "The food is served fast and tastes great.",
+    "The menu has a lot of great options to choose from.",
+    "The iced coffee here is genuinely fantastic.",
+    "Food quality was consistently good throughout our visit.",
+    "Loved how quickly the food came out, still tasted fresh.",
+    "The snacks and beverages were a nice surprise.",
+    "Good variety on the menu, something for everyone.",
+    "The coffee and quick bites here are worth trying.",
+    "Food was flavorful and didn't take long to arrive.",
+    "The menu options were more diverse than I expected."
+  ],
+
+  service: [
+    "The staff was super helpful throughout our visit.",
+    "Service was quick and the staff were genuinely friendly.",
+    "The team went out of their way to help us out.",
+    "Staff were attentive without being intrusive.",
+    "Really appreciated how welcoming the staff were.",
+    "The staff made the whole experience smooth and easy.",
+    "Quick, courteous service from start to finish.",
+    "The team was accommodating with our requests.",
+    "Staff were knowledgeable and happy to help.",
+    "Service felt personal, not like a generic chain."
+  ],
+
+  value: [
+    "Good value for what you get here.",
+    "Reasonably priced for the quality and experience offered.",
+    "Worth every rupee, honestly.",
+    "Pricing felt fair given the overall experience.",
+    "Didn't feel overpriced for what's on offer.",
+    "Great experience for the price point.",
+    "Solid value, especially for a group outing.",
+    "Fairly priced considering the facilities available.",
+    "You get a lot for what you pay here.",
+    "Price felt justified by the overall quality."
+  ],
+
+  occasion: [
+    "Perfect spot for a weekend hangout with friends.",
+    "Great choice for a birthday celebration.",
+    "Ideal place for a casual date night.",
+    "Worked out really well for a small group gathering.",
+    "A great option for catching up with old friends.",
+    "Perfect for a relaxed evening out.",
+    "Great pick for a family outing.",
+    "Worked well for both chilling and getting some work done.",
+    "A solid choice for celebrating something special.",
+    "Good spot whether you're out with friends or family."
+  ],
+
+  standout: [
+    "What really stood out was how well everything came together.",
+    "The combination of gaming, food, and ambience is hard to beat.",
+    "It's rare to find a place that does this much well.",
+    "The attention to detail here really shows.",
+    "Everything felt well thought out, nothing felt like an afterthought.",
+    "It's clear a lot of care went into this place.",
+    "The mix of facilities here is honestly impressive.",
+    "Few places manage to balance fun and comfort this well.",
+    "This place clearly stands out from others in the area.",
+    "The overall experience felt more polished than expected."
+  ],
+
+  closer: [
+    "Definitely my new go-to spot.",
+    "Highly recommend checking it out.",
+    "10/10 experience, will be back soon.",
+    "Can't wait to visit again.",
+    "Already planning my next visit.",
+    "Would recommend this to anyone in Rourkela.",
+    "This is going on my regular rotation.",
+    "Give it a try, you won't be disappointed.",
+    "Already telling my friends about this place.",
+    "Would happily come back again and again."
+  ]
+
+};
+
+function pick(arr){
+    return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function generateReview(){
+    const stars = "⭐".repeat(5);
+
+    // Pick a random subset of categories (6-8 out of 10) so length
+    // and structure vary between reviews too, not just wording.
+    const keys = Object.keys(categories);
+    const shuffled = [...keys].sort(() => Math.random() - 0.5);
+    const count = 6 + Math.floor(Math.random() * 3); // 6, 7, or 8
+    const chosen = shuffled.slice(0, count);
+
+    // Keep opener first and closer last if they were picked, for
+    // natural flow; middle ones in random order.
+    chosen.sort((a, b) => {
+        if(a === "opener") return -1;
+        if(b === "opener") return 1;
+        if(a === "closer") return 1;
+        if(b === "closer") return -1;
+        return 0;
+    });
+
+    const lines = chosen.map(key => pick(categories[key]));
+    return `${stars}\n\n${lines.join(" ")}`;
+}
 
 const textarea = document.getElementById("reviewText");
 
 document.getElementById("generate").onclick = () => {
-    textarea.value = reviews[Math.floor(Math.random()*reviews.length)];
+    textarea.value = generateReview();
 };
 
 document.getElementById("review").onclick = async () => {
-
     try{
         await navigator.clipboard.writeText(textarea.value);
         alert("✅ Review copied!\nNow paste it into the Google review box.");
     }catch(e){
         alert("Copy failed. Please copy manually.");
     }
-
     window.location.href = "https://g.page/r/CYMhY5BXnm81EBM/review";
-
 };
 
 document.getElementById("generate").click();
-
 </script>
-
 </body>
 </html>
